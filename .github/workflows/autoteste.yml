@@ -269,7 +269,7 @@ jobs:
           PY
 
       - name: Publicar screenshot como artefato
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screenshot-simulador
           path: screenshot*.png
