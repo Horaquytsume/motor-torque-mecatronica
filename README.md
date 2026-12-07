@@ -1,5 +1,7 @@
 # motor-torque-mecatronica
 
+[![Autoteste](https://github.com/Horaquytsume/motor-torque-mecatronica/actions/workflows/autoteste.yml/badge.svg)](https://github.com/Horaquytsume/motor-torque-mecatronica/actions/workflows/autoteste.yml)
+
 **Projeto: motor torque Mecatrônica**
 
 Simulador educativo de motores desenvolvido para o projeto de Mecatrônica. O programa compara cinco tipos de motor — hidrogênio, gasolina, etanol, diesel e elétrico — mostrando torque, potência, força nas rodas, marcha, consumo e distância percorrida em um percurso simulado.
