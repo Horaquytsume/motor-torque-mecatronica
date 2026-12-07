@@ -1,0 +1,99 @@
+# ---------------------------------------------------------------
+# .gitignore — Projeto: motor torque Mecatrônica
+# Python + Kivy + Buildozer (Android)
+# ---------------------------------------------------------------
+
+# --- Byte-compiled / cache ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# --- Distribuição / empacotamento ---
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+sdist/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- Ambientes virtuais ---
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# --- Testes e cobertura ---
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- Ferramentas / editores ---
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Sistema operacional ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs e temporários ---
+*.log
+*.tmp
+*.bak
+*.orig
+
+# --- Kivy ---
+# Cache de shaders e logs gerados em tempo de execução
+.kivy/
+kivy.log
+*.kivy
+# Configuração local do Kivy
+config.ini
+
+# --- Buildozer / python-for-android (Android) ---
+# Diretório de trabalho do Buildozer (contém .buildozer, bin/, downloads)
+.buildozer/
+# APK / AAB / pacotes gerados
+bin/
+*.apk
+*.aab
+*.apks
+*.idsig
+# Arquivos de especificação gerados automaticamente
+buildozer.spec.bak
+# Cache do python-for-android
+.p4a/
+python-for-android/
+# Keystore e credenciais de assinatura — NUNCA versionar
+*.keystore
+*.jks
+*.p12
+release.keystore
+# Arquivos de ambiente com segredos
+.env
+.env.*
+!.env.example
+
+# --- Dados gerados pelo simulador ---
+*.csv
+*.json
+!requirements.json
