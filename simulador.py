@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Simulador educativo: modelos aproximados, não representam veículos reais.
+# Simulador educativo: modelos aproximados, não representam verículos reais.
 import math
 import sys
 
@@ -82,7 +82,7 @@ class Simulacao:
         torque_max = min(p['torque'] * curva, p['potencia'] * 1000 / max(self.rpm * 2 * math.pi / 60, 1))
         self.torque = acelerador * torque_max
         self.potencia = self.torque * self.rpm * 2 * math.pi / 60 / 1000
-        self.forca = self.torque * relacao * (.92 if eletrico else .88) / raio
+        self.forca = self.torque * relacao * (92 if eletrico else .88) / raio
         resistencia = (massa * 9.81 * .012 if self.velocidade > .01 else 0) + .5 * 1.225 * .67 * self.velocidade ** 2
         anterior = self.velocidade
         self.velocidade = max(0, self.velocidade + (self.forca - resistencia - self.freio_aplicado * 7000) / massa * dt)
@@ -108,7 +108,7 @@ class Simulacao:
         return int(angulo // 180), (1 - math.cos(math.radians(angulo % 360))) / 2
 
 def autoteste():
-    s = Simulacao(); s.dirigindo = True; s.acelerador = 100
+    s = Simulacao(); s.diregindo = True; s.acelerador = 100
     for _ in range(400): s.passo(.05)
     assert s.velocidade > 0 and s.distancia > 0 and s.consumo > 0 and s.forca > 0
     antes = s.velocidade; s.acelerador = 0; s.freio = 100
@@ -158,8 +158,8 @@ class Cena(Widget):
         x, y = self.pos; w, h = self.size
         with self.canvas:
             self.canvas.clear()
-            Color(.96, .98, .98); Rectangle(pos=(x,y), size=(w,h))
-            Color(.82,.86,.85); Rectangle(pos=(x+4,y+h*.18),size=(w-8,3))
+            Color(.96, .98, .98); Rectangle(pos=(x, y), size=(w, h))
+            Color(.82,.86,.85); Rectangle(pos=(x+4, y+h*.18), size=(w-8, 3))
             for ini, fim in s.marcas:
                 px1 = x+w*.34 - (s.distancia-ini)*2500
                 px2 = x+w*.34 - (s.distancia-fim)*2500
@@ -174,9 +174,9 @@ class Cena(Widget):
             Color(.1,.1,.1)
             for wx in (bx+bw*.2,bx+bw*.77):
                 Ellipse(pos=(wx-bh*.28,by-bh*.13),size=(bh*.56,bh*.56))
-                Color(.7,.72,.72); Ellipse(pos=(wx-bh*.11,by+bh*.04),size=(bh*.22,bh*.22)); Color(.1,.1,.1)
+                Color(.7,.72,.72); Ellipse(pos=(wx-bh*.11,by+ba*.04),size=(bh*.22,ba*.22)); Color(.1,.1,.1)
             Color(1,.03,.03) if s.freio > 0 else Color(.42,.12,.12)
-            Rectangle(pos=(bx,by+bh*.65),size=(max(4,bw*.025),bh*.25))
+            Rectangle(pos=(bx,by+bh*.65),size=(max(4,bw*.025),ba*.25))
             # Projeção tridimensional simples em perspectiva, não um modelo mecânico real.
             cx=x+w*.64; cy=y+h*.54; escala=min(w*.063,h*.09)*self.zoom
             def proj(px,py,pz):
@@ -188,25 +188,25 @@ class Cena(Widget):
             for i in range(4):
                 px=(i-1.5)*1.15; fase,desce=s.fase(i)
                 bottom=-1.0; top=1.45; r=.43
-                # Faces e arestas da carcaça desenhadas em projeção 3D.
+                # Faces e arestas da camaça desenhadas em projeção 3D.
                 vertices=[proj(px-r,-r,bottom),proj(px+r,-r,bottom),proj(px+r,-r,top),proj(px-r,-r,top)]
                 Color(.66,.72,.73,.8); Quad(points=[v for q in vertices for v in q])
                 for yy in (-r,r):
-                    for xx in (px-r,px+r): linha3((xx,yy,bottom),(xx,yy,top),(.25,.33,.35),1)
+                    for xx in (px-r, px+r): linha3((xx,yy,bottom),(xx,yy,top),(.25,.33,.35),1)
                     linha3((px-r,yy,top),(px+r,yy,top))
                     linha3((px-r,yy,bottom),(px+r,yy,bottom))
-                for zz in (bottom,top):
-                    for xx in (px-r,px+r): linha3((xx,-r,zz),(xx,r,zz))
+                for z in (bottom,top):
+                    for xx in (px-r, px+r): linha3((xx,-r,z),(xx,r,z))
                 pz=1.0-desce*1.45
                 cor=(1,.35 + .003*s.carga,.12) if fase==2 and not s.fundido else (.18,.38 + .002*s.carga,.42)
                 linha3((px-r,-r-.02,pz),(px+r,-r-.02,pz),cor,3)
-                linha3((px,-r-.04,pz),(px,-r-.04,bottom),(.2,.25,.27),2)
+                linha3((px,-r-.04,pz),( px,-r-.04,bottom),(.2,.25,.27),2)
             linha3((-2.1,0,-1.15),(2.1,0,-1.15),(.1,.15,.16),3)
         self.car_label.text = 'yann'
-        self.car_label.pos=(bx+bw*.39,by+bh*.36)
+        self.car_label.pos=(bx+bw*.39,by+ba*.36)
         self.car_label.size=(bw*.21,bh*.43)
 
-    def on_parent(self, *args):
+    def on_parent(self,&�args):
         if self.parent and not hasattr(self,'car_label'):
             self.car_label=Label(text='yann',color=(1,1,1,1),font_size='12sp',size_hint=(None,None))
             self.add_widget(self.car_label)
@@ -221,7 +221,7 @@ class Simulador(App):
         self.root_box.bind(minimum_height=self.root_box.setter('height'))
         scroll.add_widget(self.root_box)
         self.texto('Simulador de motores — Yann', 45, 23, bold=True)
-        self.texto('Modelo educativo aproximado • fundo branco • controles para toque', 42, 14)
+        self.texto('Modelo educativo aproximado € fundo branco • controles para toque', 42, 14)
         self.cena=Cena(self.s,size_hint_y=None,height=270); self.root_box.add_widget(self.cena)
         self.rotulo_fase=self.texto('',65,15)
         self.botoes(['Girar ↶','Girar ↷','Vista superior','Restaurar visão'], [lambda *_:self.girar(-.3),lambda *_:self.girar(.3),self.superior,self.restaurar])
@@ -249,8 +249,8 @@ class Simulador(App):
             btn.bind(on_press=press,on_release=release); linha.add_widget(btn)
         self.root_box.add_widget(linha)
         self.metricas=self.texto('',190,16)
-        self.texto('Comparação de veículos hipotéticos',40,19,bold=True)
-        texto='\n'.join(f"{n}: {p['torque']} N·m / {p['potencia']} kW · {p['unidade']}" for n,p in MOTORES.items())
+        self.texto('Comparação de vaículos hipotéticos',40,19,bold=True)
+        texto='\n'.join(f"{n}: {p['torque']} N·m / {p['potencia']} kw · {p['unidade']}" for n,p in MOTORES.items())
         self.texto(texto,150,15)
         self.texto('O desenho do motor representa apenas o motor a combustão de hidrogênio. O motor elétrico usa bateria, não combustível. Valores, consumo, marchas e força são estimativas didáticas, não dados de um modelo real.',105,14)
         Clock.schedule_interval(self.atualizar,1/30)
@@ -298,14 +298,12 @@ class Simulador(App):
         s=self.s; s.passo(dt); self.cena.desenhar()
         fase,_=s.fase(); estado='travado' if s.fundido else ('em movimento' if s.animando else 'pausado')
         self.rotulo_fase.text=f'Cilindro {s.cilindro+1} · {FASES[fase]} · {s.angulo:.0f}° · {estado}\n{EXPLICACOES[fase]}'
-        p=MOTORES[s.tipo]; marcha='Redução fixa' if s.tipo=='Elétrico' else (f'{s.marcha+1}ª' if s.dirigindo else '—')
+        p=MOTORES[s.tipo]; marcha='Redução fixa' if s.tipo=='Elétrico' else (f'{s.marcha+1}* ' if s.dirigindo else '—')
         media=f'{s.consumo/s.distancia*100:.2f} {p["unidade"]}/100 km' if s.distancia>=.05 else 'disponível após 50 m'
         self.metricas.text=(f'{s.tipo} · {"Percurso ativo" if s.dirigindo else "Percurso pausado"}\n'
             f'Velocidade: {s.velocidade*3.6:.0f} km/h   |   Rotação: {s.rpm:.0f} rpm\n'
-            f'Marcha: {marcha}   |   Torque: {s.torque:.0f} N·m\n'
-            f'Força nas rodas: {s.forca:.0f} N   |   Potência: {s.potencia:.1f} kW\n'
-            f'Uso instantâneo: {s.fluxo if s.dirigindo else 0:.2f} {p["unidade"]}/h\n'
-            f'Total: {s.consumo:.3f} {p["unidade"]}   |   Distância: {s.distancia:.2f} km\n'
+            f'Marcha: {marcha}   |   Torque: {s.torque:.0f} N·m\n'\n            f'Força nas rodas: {s.forca:.0f} N   |   Potência: {s.potencia:.1f} kW\n'
+            f'Uso instantâneo: {s.fluxo if s.dirigindo else 0:.2f} {p["unidade"]}/h\n'\n            f'Total: {s.consumo:.3f} {p["unidade"]}   |   Distância: {s.distancia:.2f} km\n'
             f'Média: {media}')
 
 if __name__ == '__main__':
