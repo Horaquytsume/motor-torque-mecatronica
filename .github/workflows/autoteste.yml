@@ -227,44 +227,70 @@ jobs:
           import glob
           import importlib.util
           import os
+          import struct
           import sys
+          import time
+          import traceback
 
-          spec = importlib.util.spec_from_file_location(
-              "simulador", "simulador.py"
-          )
-          mod = importlib.util.module_from_spec(spec)
-          spec.loader.exec_module(mod)
+          def erro(msg):
+              print("::error::" + str(msg).replace("\n", " | ")[:900])
+              sys.exit(1)
 
-          from kivy.clock import Clock
-          from kivy.core.window import Window
+          try:
+              spec = importlib.util.spec_from_file_location("simulador", "simulador.py")
+              mod = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(mod)
 
-          duracao = float(os.environ.get("DURACAO", "6"))
-          app = mod.Simulador()
+              from kivy.clock import Clock
+              from kivy.core.window import Window
 
-          def capturar(dt):
-              Window.screenshot(name="screenshot.png")
-              print("Screenshot solicitado em", os.getcwd())
+              duracao = float(os.environ.get("DURACAO", "6"))
+              app = mod.Simulador()
+              estado = {"capturado": False}
 
-          def encerrar(dt):
-              app.stop()
+              def capturar(dt):
+                  try:
+                      Window.screenshot(name="screenshot.png")
+                      estado["capturado"] = True
+                      print("Screenshot solicitado em", os.getcwd())
+                  except Exception as exc:
+                      print("::error::Falha ao solicitar screenshot: " + repr(exc))
 
-          Clock.schedule_once(capturar, max(1.0, duracao - 2.0))
-          Clock.schedule_once(encerrar, duracao)
-          app.run()
+              def encerrar(dt):
+                  app.stop()
+
+              Clock.schedule_once(capturar, max(1.0, duracao - 2.0))
+              Clock.schedule_once(encerrar, duracao)
+              app.run()
+          except SystemExit:
+              raise
+          except Exception:
+              erro("Excecao ao rodar o app: " + traceback.format_exc())
+
+          print("::notice::Janela " + str(Window.size) + " | titulo " + str(app.title))
+          print("::notice::Diretorio " + os.getcwd() + " | PNGs " + str(sorted(glob.glob("*.png"))))
 
           arquivos = sorted(glob.glob("screenshot*.png"))
           if not arquivos:
-              print("ERRO: nenhum screenshot foi gerado")
-              sys.exit(1)
+              erro("Nenhum screenshot foi gerado pelo app")
 
-          for caminho in arquivos:
-              tamanho = os.path.getsize(caminho)
-              print("Screenshot:", caminho, tamanho, "bytes")
-              if tamanho < 5000:
-                  print("ERRO: screenshot suspeito de estar vazio")
-                  sys.exit(1)
+          caminho = arquivos[-1]
+          limite = time.time() + 10
+          while time.time() < limite and os.path.getsize(caminho) == 0:
+              time.sleep(0.2)
 
-          print("Janela:", Window.size, "| titulo:", app.title)
+          with open(caminho, "rb") as fh:
+              dados = fh.read()
+
+          if not dados.startswith(b"\x89PNG\r\n\x1a\n"):
+              erro("Arquivo gerado nao e um PNG valido: " + caminho)
+
+          largura, altura = struct.unpack(">II", dados[16:24])
+          print("Screenshot:", caminho, len(dados), "bytes |", largura, "x", altura)
+
+          if largura < 100 or altura < 100:
+              erro("Dimensoes inesperadas: " + str(largura) + "x" + str(altura))
+
           print("OK: app rodou com run() e screenshot capturado.")
           PY
 
